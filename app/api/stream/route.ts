@@ -13,5 +13,6 @@ export async function GET(req: Request) {
   if (!url) return Response.json({ error: 'not found' }, { status: 404 });
   // Audius and Jamendo storage both send CORS headers: the browser fetches the bytes directly
   // (Web Audio stays CORS-clean, no function bandwidth/time/size limits).
-  return Response.redirect(url, 302);
+  // no-store: CDNs may key on path only, and Jamendo URLs carry a short-lived token.
+  return new Response(null, { status: 302, headers: { Location: url, 'Cache-Control': 'no-store' } });
 }
