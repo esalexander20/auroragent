@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Prototype styles, verbatim. In a layer so utilities still win, as with the CDN build. */
+@layer components {
+    :root {
+      --stage-c1: #38bdf8;
+      --stage-c2: #a855f7;
+      --stage-c3: #ec4899;
+      --kick-pulse: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #040407;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ===================================================================== */
+    /* CLUB STAGE LIGHTING & SPOTLIGHT BEAMS                                 */
+    /* ===================================================================== */
+    .stage-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 18%, color-mix(in srgb, var(--stage-c2) 32%, transparent) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 38% at 20% 10%, color-mix(in srgb, var(--stage-c1) 28%, transparent) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 38% at 80% 10%, color-mix(in srgb, var(--stage-c3) 28%, transparent) 0%, transparent 60%),
+        linear-gradient(180deg, #090912 0%, #050509 55%, #030306 100%);
+      transition: background 1.4s ease;
+      pointer-events: none;
+    }
+
+    .spotlight-beam {
+      position: fixed;
+      top: -12%;
+      width: 34vw;
+      height: 85vh;
+      z-index: -2;
+      pointer-events: none;
+      filter: blur(28px);
+      transform-origin: top center;
+      opacity: 0.24;
+      mix-blend-mode: screen;
+    }
+
+    .beam-left {
+      left: 12%;
+      background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, var(--stage-c1) 18deg, transparent 36deg);
+      animation: sweepLeft 7s ease-in-out infinite alternate;
+    }
+
+    .beam-right {
+      right: 12%;
+      background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, var(--stage-c3) 18deg, transparent 36deg);
+      animation: sweepRight 8.5s ease-in-out infinite alternate;
+    }
+
+    .beam-center {
+      left: 33%;
+      background: conic-gradient(from 168deg at 50% 0%, transparent 0deg, var(--stage-c2) 14deg, transparent 28deg);
+      animation: sweepCenter 5.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes sweepLeft {
+      0% { transform: rotate(-22deg) scaleY(1); }
+      100% { transform: rotate(16deg) scaleY(1.08); }
+    }
+    @keyframes sweepRight {
+      0% { transform: rotate(22deg) scaleY(1); }
+      100% { transform: rotate(-16deg) scaleY(1.08); }
+    }
+    @keyframes sweepCenter {
+      0% { transform: rotate(-8deg); opacity: 0.16; }
+      100% { transform: rotate(8deg); opacity: 0.3; }
+    }
+
+    /* Full-Stage Audio-Reactive Lighting, LED Wall, Lasers & CO2 Canvas */
+    #stageLightingCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Reactive Foreground Crowd Silhouettes Canvas (Spectator POV Framing) */
+    #crowdCanvas {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 36vh;
+      max-height: 280px;
+      z-index: 32;
+      pointer-events: none;
+    }
+
+    /* ===================================================================== */
+    /* SPECTATOR POV STAGE & HARDWARE CONSOLE                                */
+    /* ===================================================================== */
+    .broadcast-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      pointer-events: none; /* 100% Autonomous — No user DJ controls */
+    }
+
+    /* Full-stage SVG Arm & Hand Overlay (Covers above DJ head + full console) */
+    #armOverlaySvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 35;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Matte-Black Pioneer XDJ-AZ Hardware Chassis */
+    .xdj-chassis {
+      background:
+        linear-gradient(180deg, rgba(36, 38, 48, 0.96) 0%, rgba(18, 19, 25, 0.98) 28%, rgba(10, 11, 15, 0.99) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 -10px 45px -12px var(--stage-c2),
+        0 32px 70px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -3px 14px rgba(0, 0, 0, 0.85);
+      transform: perspective(1500px) rotateX(4deg);
+      transform-origin: center top;
+      position: relative;
+      z-index: 20;
+    }
+
+    .oled-bezel {
+      background: linear-gradient(180deg, #05070c 0%, #090d16 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .deck-bay {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.28) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Jog Wheel Platter */
+    @keyframes spinPlatter {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .jog-outer {
+      background: radial-gradient(circle at center, #1c1e27 0%, #0b0c11 60%, #272a36 100%);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.88),
+        inset 0 2px 4px rgba(255, 255, 255, 0.15),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .jog-grooves {
+      animation: spinPlatter 3.2s linear infinite;
+      animation-play-state: paused;
+      background: repeating-radial-gradient(
+        circle at center,
+        rgba(255, 255, 255, 0.05) 0px,
+        rgba(255, 255, 255, 0.05) 1px,
+        transparent 1px,
+        transparent 3.5px
+      );
+    }
+
+    .jog-grooves.spinning {
+      animation-play-state: running;
+    }
+
+    /* Hardware Rotary Knob */
+    .rotary-knob {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #3f4354 0%, #181a22 65%, #0c0d12 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.22);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .rotary-indicator {
+      position: absolute;
+      top: 3px;
+      width: 2.5px;
+      height: 9px;
+      border-radius: 9999px;
+      background: #f4f4f5;
+      transform-origin: center 11px;
+      transition: transform 0.08s linear;
+    }
+
+    /* RGB Performance Pad */
+    .rgb-pad {
+      height: 22px;
+      border-radius: 5px;
+      background: rgba(20, 22, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 5px rgba(0, 0, 0, 0.7);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .rgb-pad.pad-hit {
+      transform: scale(0.92);
+      filter: brightness(1.65);
+    }
+
+    /* Neon Focus Halo when AI Agent touches a hardware control */
+    @keyframes hwHalo {
+      0%, 100% {
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.95), 0 0 22px rgba(168, 85, 247, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 0 3px rgba(236, 72, 153, 1), 0 0 32px rgba(56, 189, 248, 0.95);
+      }
+    }
+
+    .hw-active-focus {
+      animation: hwHalo 0.75s ease-in-out infinite !important;
+      border-color: #38bdf8 !important;
+      position: relative;
+      z-index: 25;
+    }
+
+    /* Read-only Track Crate Scanning Row */
+    @keyframes scanSweep {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .crate-scanning {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.05) 0%, rgba(168, 85, 247, 0.28) 50%, rgba(236, 72, 153, 0.08) 100%);
+      background-size: 200% 100%;
+      animation: scanSweep 0.85s linear infinite;
+    }
+
+    /* Vinyl Collar Spin */
+    @keyframes collarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-collar-grooves {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: collarSpin 4s linear infinite;
+    }
+
+    /* Sunglasses Glint */
+    @keyframes glassesGlint {
+      0%, 78%, 100% { opacity: 0.25; transform: translateX(0); }
+      86% { opacity: 0.85; transform: translateX(6px); }
+    }
+    .glint-anim {
+      animation: glassesGlint 4.2s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.35); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9999px; }
+
+    /* ===================================================================== */
+    /* YOUTUBE MUSIC-INSPIRED GENRE LANDING PAGE                             */
+    /* ===================================================================== */
+    #ytmLanding {
+      background:
+        radial-gradient(ellipse 75% 42% at 50% -6%, rgba(225, 29, 72, 0.24) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 40% at 12% 18%, rgba(16, 185, 129, 0.16) 0%, transparent 58%),
+        radial-gradient(ellipse 55% 40% at 88% 22%, rgba(168, 85, 247, 0.18) 0%, transparent 58%),
+        #030306;
+    }
+
+    .ytm-card {
+      background: linear-gradient(180deg, rgba(24, 24, 32, 0.82) 0%, rgba(12, 12, 18, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .ytm-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.72);
+    }
+
+    .ytm-card .ytm-play-fab {
+      opacity: 0;
+      transform: translateY(8px) scale(0.92);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .ytm-card:hover .ytm-play-fab {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .ytm-pill-active {
+      background: #ffffff !important;
+      color: #09090b !important;
+      border-color: #ffffff !important;
+    }
+}
