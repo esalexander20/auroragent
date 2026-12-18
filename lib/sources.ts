@@ -66,7 +66,11 @@ async function searchJamendo(genre: Genre): Promise<Track[]> {
 export async function searchTracks(genre: Genre): Promise<Track[]> {
   const results = await Promise.allSettled([searchAudius(genre), searchJamendo(genre)]);
   for (const r of results) if (r.status === 'rejected') console.error('[tracks]', genre.id, r.reason);
-  const all = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+  const [audius, jamendo] = results.map((r) => (r.status === 'fulfilled' ? r.value : []));
+  // Interleave so the 16-track cut keeps both sources (concat let Audius fill every slot).
+  const all = Array.from({ length: Math.max(audius.length, jamendo.length) }, (_, i) => [audius[i], jamendo[i]])
+    .flat()
+    .filter((t): t is Track => !!t);
   const seen = new Set<string>();
   return all.filter((t) => !seen.has(t.title.toLowerCase()) && seen.add(t.title.toLowerCase())).slice(0, 16);
 }
